@@ -1,0 +1,118 @@
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+
+  reviews   Review[]
+  ratings   Rating[]
+
+  @@map("users")
+}
+
+model Movie {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  posterUrl   String?
+  releaseDate DateTime?
+  rating      Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  genres      Genre[]
+  actors      Actor[]
+  reviews     Review[]
+  ratings     Rating[]
+
+  @@map("movies")
+}
+
+model Serial {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  posterUrl   String?
+  releaseDate DateTime?
+  rating      Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  genres      Genre[]
+  actors      Actor[]
+  reviews     Review[]
+  ratings     Rating[]
+
+  @@map("serials")
+}
+
+model Genre {
+  id      String @id @default(cuid())
+  name    String @unique
+
+  movies  Movie[]
+  serials Serial[]
+
+  @@map("genres")
+}
+
+model Actor {
+  id   String @id @default(cuid())
+  name String
+
+  movies  Movie[]
+  serials Serial[]
+
+  @@map("actors")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  serialId  String?
+  serial    Serial?  @relation(fields: [serialId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  value     Float    // 0-10
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  serialId  String?
+  serial    Serial?  @relation(fields: [serialId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, movieId])
+  @@unique([userId, serialId])
+  @@map("ratings")
+}
+
+// npx prisma generate
+// npx prisma studio
